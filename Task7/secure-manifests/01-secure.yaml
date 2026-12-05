@@ -1,0 +1,33 @@
+# Исправление 01-privileged-pod.yaml: без privileged, без повышения привилегий, все capabilities сброшены.
+# Образ nginx-unprivileged работает от пользователя nginx (UID 101) на порту 8080.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: pod-privileged-fixed
+  namespace: audit-zone
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 101
+    runAsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: nginx
+      image: nginxinc/nginx-unprivileged:1.27-alpine
+      ports:
+        - containerPort: 8080
+      securityContext:
+        privileged: false
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        runAsNonRoot: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    # nginx пишет pid и временные файлы в /tmp — корневая ФС остаётся только для чтения
+    - name: tmp
+      emptyDir: {}
