@@ -1,0 +1,40 @@
+# Политика аудита kube-apiserver для контроля политик безопасности подов.
+# Подключение — как в README_FOR_REVIEWER.md (раздел «Аудит»).
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages: ["RequestReceived"]
+rules:
+  # Поды в audit-zone: полное тело запроса — видно, какой securityContext пытались применить
+  - level: RequestResponse
+    namespaces: ["audit-zone"]
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: ""
+        resources: ["pods"]
+  # Изменение политик Gatekeeper: шаблоны и ограничения (попытки ослабить или удалить)
+  - level: RequestResponse
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: "templates.gatekeeper.sh"
+        resources: ["constrainttemplates"]
+      - group: "constraints.gatekeeper.sh"
+        resources: ["*"]
+  # Изменение namespace: снятие или ослабление меток pod-security.kubernetes.io/*
+  - level: RequestResponse
+    verbs: ["update", "patch", "delete"]
+    resources:
+      - group: ""
+        resources: ["namespaces"]
+  # Изменение вебхуков admission — отключение Gatekeeper
+  - level: RequestResponse
+    verbs: ["create", "update", "patch", "delete"]
+    resources:
+      - group: "admissionregistration.k8s.io"
+        resources: ["validatingwebhookconfigurations", "mutatingwebhookconfigurations"]
+  # Секреты — только метаданные, чтобы значения не попадали в журнал
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+  # Остальное — метаданные
+  - level: Metadata

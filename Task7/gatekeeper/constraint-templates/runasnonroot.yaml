@@ -1,0 +1,62 @@
+# Шаблон: обязательные runAsNonRoot: true и readOnlyRootFilesystem: true, запрет UID 0.
+# runAsNonRoot и runAsUser учитываются на уровне контейнера и, если там не заданы, — на уровне пода.
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8srequirenonrootreadonly
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sRequireNonRootReadOnly
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8srequirenonrootreadonly
+
+        containers[c] {
+          c := input.review.object.spec.containers[_]
+        }
+        containers[c] {
+          c := input.review.object.spec.initContainers[_]
+        }
+
+        pod_sc := object.get(input.review.object.spec, "securityContext", {})
+
+        run_as_non_root(c) {
+          c.securityContext.runAsNonRoot == true
+        }
+        run_as_non_root(c) {
+          not has_key(object.get(c, "securityContext", {}), "runAsNonRoot")
+          pod_sc.runAsNonRoot == true
+        }
+
+        uid(c) = u {
+          u := c.securityContext.runAsUser
+        }
+        uid(c) = u {
+          not has_key(object.get(c, "securityContext", {}), "runAsUser")
+          u := pod_sc.runAsUser
+        }
+
+        has_key(o, k) {
+          _ = o[k]
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          not run_as_non_root(c)
+          msg := sprintf("контейнер %v: обязателен runAsNonRoot: true", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          uid(c) == 0
+          msg := sprintf("контейнер %v: запуск от root (UID 0) запрещён", [c.name])
+        }
+
+        violation[{"msg": msg}] {
+          c := containers[_]
+          not c.securityContext.readOnlyRootFilesystem == true
+          msg := sprintf("контейнер %v: обязателен readOnlyRootFilesystem: true", [c.name])
+        }

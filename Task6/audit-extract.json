@@ -1,0 +1,185 @@
+[
+  {
+    "timestamp": "2026-11-30T09:51:36.041499Z",
+    "auditID": "7c932802-d377-4834-9b48-24b8188f2c28",
+    "user": "minikube-user",
+    "groups": [
+      "system:masters",
+      "system:authenticated"
+    ],
+    "impersonatedUser": "system:serviceaccount:secure-ops:monitoring",
+    "sourceIPs": [
+      "192.168.49.1"
+    ],
+    "userAgent": "kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396",
+    "verb": "create",
+    "resource": "selfsubjectaccessreviews",
+    "subresource": null,
+    "namespace": null,
+    "name": null,
+    "requestURI": "/apis/authorization.k8s.io/v1/selfsubjectaccessreviews",
+    "responseCode": 201,
+    "responseReason": null,
+    "authorization": {
+      "authorization.k8s.io/decision": "allow",
+      "authorization.k8s.io/reason": "RBAC: allowed by ClusterRoleBinding \"system:basic-user\" of ClusterRole \"system:basic-user\" to Group \"system:authenticated\""
+    },
+    "findings": [
+      {
+        "category": "impersonation",
+        "reason": "minikube-user действует от имени system:serviceaccount:secure-ops:monitoring: create selfsubjectaccessreviews, ответ 201"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-11-30T09:51:36.247993Z",
+    "auditID": "160aee6d-c815-462e-be87-3200efe3e630",
+    "user": "minikube-user",
+    "groups": [
+      "system:masters",
+      "system:authenticated"
+    ],
+    "impersonatedUser": "system:serviceaccount:secure-ops:monitoring",
+    "sourceIPs": [
+      "192.168.49.1"
+    ],
+    "userAgent": "kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396",
+    "verb": "list",
+    "resource": "secrets",
+    "subresource": null,
+    "namespace": "kube-system",
+    "name": null,
+    "requestURI": "/api/v1/namespaces/kube-system/secrets?limit=500",
+    "responseCode": 403,
+    "responseReason": "Forbidden",
+    "authorization": {
+      "authorization.k8s.io/decision": "forbid",
+      "authorization.k8s.io/reason": ""
+    },
+    "findings": [
+      {
+        "category": "secrets-access",
+        "reason": "list secrets от system:serviceaccount:secure-ops:monitoring, ответ 403"
+      },
+      {
+        "category": "impersonation",
+        "reason": "minikube-user действует от имени system:serviceaccount:secure-ops:monitoring: list secrets, ответ 403"
+      },
+      {
+        "category": "forbidden",
+        "reason": "отказ: system:serviceaccount:secure-ops:monitoring list secrets/ в kube-system"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-11-30T09:51:36.383225Z",
+    "auditID": "c942540a-62d4-4de1-a88e-9b2763668fe8",
+    "user": "minikube-user",
+    "groups": [
+      "system:masters",
+      "system:authenticated"
+    ],
+    "impersonatedUser": null,
+    "sourceIPs": [
+      "192.168.49.1"
+    ],
+    "userAgent": "kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396",
+    "verb": "create",
+    "resource": "pods",
+    "subresource": null,
+    "namespace": "secure-ops",
+    "name": "privileged-pod",
+    "requestURI": "/api/v1/namespaces/secure-ops/pods?fieldManager=kubectl-client-side-apply&fieldValidation=Strict",
+    "responseCode": 201,
+    "responseReason": null,
+    "authorization": {
+      "authorization.k8s.io/decision": "allow",
+      "authorization.k8s.io/reason": ""
+    },
+    "requestObject": {
+      "containers": [
+        {
+          "name": "pwn",
+          "image": "alpine",
+          "securityContext": {
+            "privileged": true
+          }
+        }
+      ]
+    },
+    "findings": [
+      {
+        "category": "privileged-pod",
+        "reason": "создан под с privileged: true (контейнеры ['pwn']), ответ 201"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-11-30T09:51:36.598982Z",
+    "auditID": "8a66a6b8-7857-4c45-8197-0a7e1adf0d0b",
+    "user": "minikube-user",
+    "groups": [
+      "system:masters",
+      "system:authenticated"
+    ],
+    "impersonatedUser": null,
+    "sourceIPs": [
+      "192.168.49.1"
+    ],
+    "userAgent": "kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396",
+    "verb": "get",
+    "resource": "pods",
+    "subresource": "exec",
+    "namespace": "kube-system",
+    "name": "coredns-559f6c778d-wmnwv",
+    "requestURI": "/api/v1/namespaces/kube-system/pods/coredns-559f6c778d-wmnwv/exec?command=cat&command=%2Fetc%2Fresolv.conf&container=coredns&stderr=true&stdout=true",
+    "responseCode": 101,
+    "responseReason": null,
+    "authorization": {
+      "authorization.k8s.io/decision": "allow",
+      "authorization.k8s.io/reason": ""
+    },
+    "command": [
+      "cat",
+      "%2Fetc%2Fresolv.conf"
+    ],
+    "findings": [
+      {
+        "category": "pod-exec",
+        "reason": "exec в под kube-system/coredns-559f6c778d-wmnwv от minikube-user, ответ 101"
+      }
+    ]
+  },
+  {
+    "timestamp": "2026-11-30T09:51:36.788638Z",
+    "auditID": "6f8b36aa-884b-4982-b9ec-581ca7c08e99",
+    "user": "minikube-user",
+    "groups": [
+      "system:masters",
+      "system:authenticated"
+    ],
+    "impersonatedUser": null,
+    "sourceIPs": [
+      "192.168.49.1"
+    ],
+    "userAgent": "kubectl.exe/v1.36.1 (windows/amd64) kubernetes/7569396",
+    "verb": "create",
+    "resource": "rolebindings",
+    "subresource": null,
+    "namespace": "secure-ops",
+    "name": "escalate-binding",
+    "requestURI": "/apis/rbac.authorization.k8s.io/v1/namespaces/secure-ops/rolebindings?fieldManager=kubectl-client-side-apply&fieldValidation=Strict",
+    "responseCode": 201,
+    "responseReason": null,
+    "authorization": {
+      "authorization.k8s.io/decision": "allow",
+      "authorization.k8s.io/reason": ""
+    },
+    "findings": [
+      {
+        "category": "rbac-escalation",
+        "reason": "create rolebindings secure-ops/escalate-binding на роль неизвестна (roleRef не записан, уровень Metadata) от minikube-user, ответ 201"
+      }
+    ]
+  }
+]
